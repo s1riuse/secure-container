@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  secure-container:
+    build: .
+    ports:
+      - "8000:8000"
+    networks:
+      - monitoring
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge
